@@ -96,14 +96,14 @@ export default function BookmarksSection() {
           inputs and the Add button onto a clean second line at phone widths
           rather than overflowing. minWidth:0 is the part that lets the
           inputs give way, since Add must stay a single no-wrap pill. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 24, padding: 12, borderRadius: 14, border: '1px solid rgba(255,255,255,0.08)', background: '#0b0e14' }}>
         <input
           aria-label="Bookmark name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') addBookmark() }}
           placeholder="Name (e.g. Figma)"
-          style={{ flex: '1 1 160px', minWidth: 0, padding: '10px 14px', minHeight: 'var(--touch)', borderRadius: 8, border: '1px solid var(--border, #262626)', background: 'var(--bg, #0a0a0a)', color: 'var(--fg, #fff)', fontSize: 16, outline: 'none' }}
+          style={{ flex: '1 1 160px', minWidth: 0, padding: '10px 14px', minHeight: 'var(--touch)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', background: '#07090d', color: 'var(--fg)', fontSize: 15, outline: 'none' }}
         />
         <input
           aria-label="Bookmark URL"
@@ -113,11 +113,11 @@ export default function BookmarksSection() {
           placeholder="URL (figma.com)"
           inputMode="url"
           autoComplete="off"
-          style={{ flex: '2 1 220px', minWidth: 0, padding: '10px 14px', minHeight: 'var(--touch)', borderRadius: 8, border: '1px solid var(--border, #262626)', background: 'var(--bg, #0a0a0a)', color: 'var(--fg, #fff)', fontSize: 16, outline: 'none' }}
+          style={{ flex: '2 1 220px', minWidth: 0, padding: '10px 14px', minHeight: 'var(--touch)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', background: '#07090d', color: 'var(--fg)', fontSize: 15, outline: 'none' }}
         />
         <button
           onClick={addBookmark}
-          style={{ padding: '0 18px', minHeight: 'var(--touch)', borderRadius: 8, border: 'none', background: 'var(--mint, #6EE7B7)', color: 'var(--mint-ink, #042a1c)', fontWeight: 600, cursor: 'pointer', fontSize: 14, whiteSpace: 'nowrap' }}
+          style={{ padding: '0 18px', minHeight: 'var(--touch)', borderRadius: 10, border: 'none', background: '#9ec5ff', color: '#050b18', fontWeight: 600, cursor: 'pointer', fontSize: 13.5, whiteSpace: 'nowrap' }}
         >
           Add
         </button>
@@ -169,8 +169,8 @@ function BookmarkCard({ bookmark, onDelete }: { bookmark: Bookmark; onDelete: ()
         alignItems: 'center',
         gap: 10,
         padding: '20px 12px 14px',
-        background: 'var(--bg-elevated, #121212)',
-        border: '1px solid var(--border, #262626)',
+        background: '#0b0e14',
+        border: '1px solid rgba(255,255,255,0.08)',
         borderRadius: 16,
         textAlign: 'center',
         transition: 'border-color .15s, transform .15s',
@@ -232,11 +232,12 @@ function BookmarkCard({ bookmark, onDelete }: { bookmark: Bookmark; onDelete: ()
             aria-hidden
             style={{
               position: 'absolute',
-              fontFamily: 'var(--font-serif, Georgia, serif)',
-              fontStyle: 'italic',
-              fontSize: 28,
+              fontFamily: 'var(--font-geist), sans-serif',
+              fontStyle: 'normal',
+              fontWeight: 600,
+              fontSize: 24,
               lineHeight: 1,
-              color: 'var(--mint, #6EE7B7)',
+              color: '#9ec5ff',
               pointerEvents: 'none',
             }}
           >

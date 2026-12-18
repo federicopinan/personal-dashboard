@@ -18,15 +18,11 @@
 }
 
 .shell {
-  /* Lifts the content above the fixed WelcomeBackdrop layers (aurora /
-     mountains / particles sit at z 0-2) and above the grain at z 1. */
   position: relative;
   z-index: 5;
-  width: min(640px, 100%);
+  width: min(760px, 100%);
   margin: 0 auto;
-  /* Same gutters as .page: the notch and the home indicator included. */
-  padding: calc(var(--space-10) + env(safe-area-inset-top)) var(--space-6)
-    calc(var(--space-16) + env(safe-area-inset-bottom));
+  padding: 28px 24px 64px;
 }
 
 /* Below the board's 760 stop the gutters come down to --space-4, the same
@@ -75,13 +71,13 @@
 /* Instrument Serif italic — the app's one editorial voice, same as the
    dashboard greeting and the tile labels. */
 .title {
-  margin: var(--space-10) 0 0;
-  font-family: var(--font-serif), 'Times New Roman', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(30px, 4.6vw, 44px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  margin: var(--space-6) 0 0;
+  font-family: var(--font-geist), var(--font-inter), sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(26px, 3.8vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--fg);
 }
 

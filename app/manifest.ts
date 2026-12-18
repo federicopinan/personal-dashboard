@@ -11,15 +11,15 @@ import type { MetadataRoute } from 'next'
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Vitality',
-    short_name: 'Vitality',
-    description: 'Your personal life dashboard: workouts, fuel, recovery, and more.',
-    start_url: '/',
+    name: 'builderOS',
+    short_name: 'builderOS',
+    description: 'One local-first brain and dedicated workspaces for every discipline.',
+    start_url: '/app',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#04060a',
-    theme_color: '#04060a',
+    background_color: '#050608',
+    theme_color: '#050608',
     icons: [
       { src: '/icon', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/apple-icon', sizes: '180x180', type: 'image/png' },

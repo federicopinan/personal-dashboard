@@ -7,14 +7,44 @@
    gem, greeting, date, settings and background are untouched. */
 
 .veeTiles{
-  --mint:#6EE7B7; --mint-hi:#A7F3D0; --gold:#e8c878; --iris:#b9a3ff; --amber:#E8964A;
-  --vfg:#fff; --vmuted:rgba(255,255,255,.5); --vborder:rgba(255,255,255,.08);
-  --serif:var(--font-serif),'Times New Roman',Georgia,serif;
+  --mint:#8AB4FF; --mint-hi:#CFE2FF; --gold:#F59E0B; --iris:#9EC5FF; --amber:#F59E0B;
+  --vfg:#F5F7FA; --vmuted:#7D8590; --vborder:rgba(255,255,255,.08);
+  --serif:var(--font-geist),var(--font-inter),sans-serif;
   --mono:var(--font-mono),ui-monospace,monospace;
-  --hanken:var(--font-hanken),system-ui,-apple-system,sans-serif;
+  --hanken:var(--font-geist),var(--font-inter),system-ui,-apple-system,sans-serif;
   --vease:cubic-bezier(.16,1,.3,1);
   width:100%;
   font-family:var(--hanken);
+}
+
+.veeTiles .viewSwitch{
+  display:inline-flex;padding:3px;border-radius:999px;
+  border:1px solid var(--vborder);background:#0b0e14;
+}
+.veeTiles .viewBtn{
+  min-height:34px;padding:0 14px;border-radius:999px;font-size:12px;
+  color:var(--vmuted);cursor:pointer;transition:background .16s ease,color .16s ease;
+}
+.veeTiles .viewBtn.active{background:rgba(138,180,255,.16);color:var(--vfg);font-weight:500}
+.veeTiles .xGrid.mode_space{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.veeTiles .xGrid.mode_space .xCell{aspect-ratio:16/11}
+.veeTiles .brainCenterOrb{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+}
+.veeTiles .capRow{display:inline-flex;align-items:center;gap:8px}
+.veeTiles .floatingBrainBar{
+  margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.09);
+  background:#0b0e14;
+}
+.veeTiles .floatingBrainText{flex:1;min-width:160px;font-size:13px;color:#b1bac4}
+.veeTiles .floatingBrainBtn{
+  min-height:34px;padding:0 14px;border-radius:999px;background:#9ec5ff;color:#050b18;
+  font-size:12px;font-weight:600;cursor:pointer;
+}
+.veeTiles .floatingBrainGhost{
+  min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+  color:#c9d1d9;font-size:12px;cursor:pointer;
 }
 
 /* ── the tile grid ──
@@ -49,9 +79,10 @@
    Containment is safe here by construction: the cell has a definite inline size
    from its grid track and a definite block size from the ratio, it contains no
    fixed-position descendant, and it is already a stacking context. */
-.veeTiles .xCell{aspect-ratio:15/17;align-self:start;container-type:inline-size}
+.veeTiles .xCell{aspect-ratio:15/17;align-self:start;container-type:inline-size;animation:osTileIn 380ms cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--cell-idx,0) * 45ms)}
 .veeTiles .xAdd{aspect-ratio:15/17;align-self:start}
 .veeTiles .xCell>.tile{width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.veeTiles .xCell{animation:none}}
 .veeTiles .mobileGoals,.veeTiles .mobileWeights{display:none}
 @media (max-width:480px){
   .veeTiles{--mentor-height:188px}
@@ -64,10 +95,10 @@
   .veeTiles .mobileGoals summary::-webkit-details-marker{display:none}
   .veeTiles .mobileGoals summary::after{content:'⌄';margin-left:10px}
   .veeTiles .mobileGoalsList{position:absolute;top:100%;left:0;z-index:11;min-width:min(288px,calc(100vw - 32px));
-    max-height:240px;overflow-y:auto;padding:6px;background:#101a16;border:1px solid var(--vborder);border-radius:12px}
+    max-height:240px;overflow-y:auto;padding:6px;background:#0b0e14;border:1px solid var(--vborder);border-radius:12px}
   .veeTiles .mobileGoalsList button{display:block;width:100%;min-height:var(--touch);padding:8px 12px;
     text-align:left;overflow-wrap:anywhere;background:transparent;border:0;border-radius:8px;color:var(--vfg);font:13px var(--hanken);cursor:pointer}
-  .veeTiles .mobileGoalsList button[aria-current]{background:rgba(110,231,183,.14);color:var(--mint)}
+  .veeTiles .mobileGoalsList button[aria-current]{background:rgba(138,180,255,.16);color:#9ec5ff}
   .veeTiles .equationInputs a>span:nth-child(2){display:none!important}
   .veeTiles .mobileWeights{display:flex;flex-wrap:wrap;gap:8px;color:var(--vmuted);font:12px var(--mono)}
   .veeTiles .mobileWeights span{min-width:0;overflow-wrap:anywhere;padding:7px 9px;border:1px solid var(--vborder);border-radius:8px}
@@ -78,45 +109,62 @@
    its radius is a plain 20px for that reason. The text inside (kicker + hint)
    replaces the old giant + glyph: the affordance IS a button now, and it
    says what it does. */
-.veeTiles .xAdd{border:1px dashed rgba(110,231,183,.35);background:transparent;
-  border-radius:20px;color:var(--mint);font-family:inherit;cursor:pointer;
+.veeTiles .xAdd{border:1px dashed rgba(138,180,255,.32);background:rgba(11,14,20,.65);
+  border-radius:18px;color:#9ec5ff;font-family:inherit;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   padding:18px 14px;text-align:center;line-height:1.15;
   transition:border-color .2s var(--vease),background .2s var(--vease)}
-.veeTiles .xAdd:hover{border-color:var(--mint);background:rgba(110,231,183,.04)}
-.veeTiles .xAddKicker{font-size:17px;font-weight:500;letter-spacing:-.005em}
-.veeTiles .xAddHint{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);opacity:.7}
+.veeTiles .xAdd:hover{border-color:#9ec5ff;background:rgba(138,180,255,.07)}
+.veeTiles .xAddKicker{font-size:16px;font-weight:500;letter-spacing:-.01em}
+.veeTiles .xAddHint{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#8ab4ff;opacity:.78}
 
-/* Narrow: three columns hold while a cell stays wide enough to draw its own
-   label in. Above 760 the shell is the binding constraint (a 3-up cell is
-   ~366px at 1180), and below 760 a 2-up cell runs ~219-467px — both inside
-   what the cqw chrome above handles on its own. Below 480 a 2-up cell would be
-   ~150px, which is too small for the serif label at any legible size, so the
-   last stop is one full-width tile: the narrowest board, and the biggest cell
-   on it. */
-@media (max-width:760px){
-  .veeTiles .xGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:1060px){
+  .veeTiles .xGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 }
-@media (max-width:480px){
-  .veeTiles .xGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+@media (max-width:640px){
+  .veeTiles .xGrid.mode_space{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .veeTiles .xGrid{grid-template-columns:minmax(0,1fr);gap:12px}
 }
 
 /* Tiles read as translucent glass that sits IN the world: a see-through tinted
    gradient (~50% opacity) so the aurora, mountains and drifting particles read
    softly through them, with a soft top highlight + drop shadow. Kept dark enough
    that the orbs/graphs/text stay legible. */
-.veeTiles .tile{position:relative;overflow:hidden;border-radius:clamp(15px,6.67cqw,20px);border:1px solid rgba(167,243,208,.10);
-  background:linear-gradient(165deg, rgba(16,26,22,.55) 0%, rgba(7,12,10,.40) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 22px 50px -30px rgba(0,0,0,.75);
-  isolation:isolate;transition:border-color .4s var(--vease), background .4s var(--vease), box-shadow .4s var(--vease);
+.veeTiles .tile{position:relative;overflow:hidden;border-radius:clamp(14px,5.6cqw,18px);border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(165deg, rgba(16,20,28,.88) 0%, rgba(8,10,14,.94) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 22px 50px -30px rgba(0,0,0,.85);
+  isolation:isolate;transition:border-color .25s var(--vease), transform .25s var(--vease), box-shadow .25s var(--vease);
   text-decoration:none;display:block}
-.veeTiles .tile:hover{border-color:rgba(110,231,183,.30);
-  background:linear-gradient(165deg, rgba(22,34,29,.62) 0%, rgba(9,15,13,.46) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 26px 56px -28px rgba(0,0,0,.8)}
-/* each tile's own soft mint wash, matching the page aurora */
+.veeTiles .tile[data-bezel="emerald"]{
+  border:2px solid rgba(52,211,153,.34);
+  background:linear-gradient(165deg, rgba(18,46,35,.68) 0%, rgba(7,12,11,.94) 100%);
+}
+.veeTiles .tile[data-bezel="amber"]{
+  border:2px solid rgba(245,158,11,.34);
+  background:linear-gradient(165deg, rgba(58,34,17,.68) 0%, rgba(12,10,8,.94) 100%);
+}
+.veeTiles .tile[data-bezel="cobalt"]{
+  border:2px solid rgba(96,165,250,.34);
+  background:linear-gradient(165deg, rgba(21,41,76,.68) 0%, rgba(7,10,16,.94) 100%);
+}
+.veeTiles .tile[data-bezel="slate"]{
+  border:2px solid rgba(148,163,184,.26);
+  background:linear-gradient(165deg, rgba(30,36,46,.68) 0%, rgba(9,11,15,.94) 100%);
+}
+.veeTiles .tile:hover{border-color:rgba(158,197,255,.52);
+  transform:translateY(-2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 26px 56px -28px rgba(0,0,0,.9)}
+.veeTiles .monitorInner{
+  position:absolute;inset:7px 7px 42px 7px;z-index:1;pointer-events:none;
+  border-radius:11px;background:#07090d;border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
 .veeTiles .aurora{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse 85% 75% at 58% 38%, rgba(110,231,183,.06), transparent 64%)}
+  background:radial-gradient(ellipse 80% 70% at 55% 32%, rgba(138,180,255,.06), transparent 64%)}
 .veeTiles .art{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.veeTiles .tile:not(.vee) .art{inset:10px 10px 44px 10px;width:calc(100% - 20px);height:calc(100% - 54px)}
 /* Legibility scrim: a soft bottom fade so a tile's art (graphs, orbs, waves)
    never visually clashes with the serif label / stat / arrow, at ANY tile size.
    Sits above the art (z2) and below the text chrome (z6). Vee has its own scrim. */
@@ -140,7 +188,7 @@
 .veeTiles .index{position:absolute;top:clamp(10px,5cqw,15px);left:clamp(13px,6.67cqw,20px);z-index:6;font-family:var(--mono);font-size:clamp(9px,3.33cqw,10px);letter-spacing:.12em;color:rgba(255,255,255,.38)}
 .veeTiles .glyph{position:absolute;top:clamp(10px,4.33cqw,13px);right:clamp(11px,5.33cqw,16px);z-index:6;width:clamp(17px,6.67cqw,20px);height:clamp(17px,6.67cqw,20px);color:var(--mint);opacity:.4}
 .veeTiles .glyph svg{width:100%;height:100%;display:block}
-.veeTiles .label{position:absolute;left:clamp(13px,6.67cqw,20px);bottom:clamp(10px,5.33cqw,16px);z-index:6;font-family:var(--serif);font-style:italic;font-size:clamp(15px,7.33cqw,22px);color:var(--vfg)}
+.veeTiles .label{position:absolute;left:clamp(13px,6.67cqw,20px);bottom:clamp(10px,5.33cqw,16px);z-index:6;font-family:var(--hanken);font-style:normal;font-weight:500;letter-spacing:-.02em;font-size:clamp(14px,6.4cqw,19px);color:var(--vfg)}
 .veeTiles .arrow{position:absolute;right:clamp(11px,6cqw,18px);bottom:clamp(10px,5.67cqw,17px);z-index:6;color:var(--vfg);opacity:.4;font-size:clamp(12px,4.67cqw,14px)}
 /* live stat — one glanceable metric per tile */
 .veeTiles .stat{position:absolute;left:clamp(13px,6.67cqw,20px);bottom:clamp(30px,15.33cqw,46px);z-index:6;font-family:var(--mono);font-size:clamp(12px,5.33cqw,16px);font-weight:500;letter-spacing:.01em;color:var(--mint)}
@@ -160,18 +208,22 @@
    offset is a percentage of the tile's own HEIGHT (the cell is a fixed 15:17,
    so 15% is the same band in every column bucket), and the whole readout is
    capped at the same 46px the mockup used so the desktop board is untouched. */
-.veeTiles .rollPct{position:absolute;top:15%;left:0;right:0;z-index:5;display:flex;justify-content:center;
-  pointer-events:none;font-family:var(--mono);font-size:clamp(28px,15.33cqw,46px);font-weight:300;
-  letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.9;
-  transition:color .8s ease,text-shadow .8s ease}
+.veeTiles .rollPct{position:absolute;top:16px;right:16px;left:auto;z-index:6;display:inline-flex;justify-content:flex-end;
+  pointer-events:none;font-family:var(--mono);font-size:clamp(14px,5.5cqw,19px);font-weight:500;
+  letter-spacing:.01em;font-variant-numeric:tabular-nums;opacity:.95;
+  transition:color .6s ease,text-shadow .6s ease}
 
-/* Core-tile graphic: STRONG + confident, not fading into the tile. The primary
-   line reads at real opacity with a soft mint glow (so it pops off the glass like
-   a signature), the secondary/ghost line is clearly present too. */
-.veeTiles .mot{fill:none;stroke:rgba(110,231,183,.92);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
-  filter:drop-shadow(0 0 3px rgba(110,231,183,.55)) drop-shadow(0 0 9px rgba(110,231,183,.32))}
-.veeTiles .motd{fill:none;stroke:rgba(110,231,183,.52);stroke-width:1.4;stroke-linecap:round}
-.veeTiles .node{fill:#eafff5;filter:drop-shadow(0 0 3px rgba(167,243,208,.95)) drop-shadow(0 0 7px rgba(110,231,183,.5))}
+.veeTiles .mot{fill:none;stroke:rgba(138,180,255,.92);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 4px rgba(138,180,255,.45))}
+.veeTiles .motd{fill:none;stroke:rgba(138,180,255,.46);stroke-width:1.4;stroke-linecap:round}
+.veeTiles .node{fill:#f5f7fa;filter:drop-shadow(0 0 4px rgba(138,180,255,.85))}
+.veeTiles .tile[data-bezel="emerald"] .mot{stroke:rgba(74,222,128,.92);filter:drop-shadow(0 0 4px rgba(74,222,128,.45))}
+.veeTiles .tile[data-bezel="emerald"] .motd{stroke:rgba(74,222,128,.44)}
+.veeTiles .tile[data-bezel="amber"] .mot{stroke:rgba(251,191,36,.92);filter:drop-shadow(0 0 4px rgba(251,191,36,.45))}
+.veeTiles .tile[data-bezel="amber"] .motd{stroke:rgba(251,191,36,.44)}
+.veeTiles .tile[data-bezel="cobalt"] .mot{stroke:rgba(96,165,250,.92);filter:drop-shadow(0 0 4px rgba(96,165,250,.45))}
+.veeTiles .tile[data-bezel="cobalt"] .motd{stroke:rgba(96,165,250,.44)}
+.veeTiles .tile[data-bezel="slate"] .mot{stroke:rgba(203,213,225,.85);filter:drop-shadow(0 0 4px rgba(203,213,225,.35))}
 .veeTiles .glow{fill:url(#vEndpt);opacity:.9;animation:veeBreathe 5s var(--vease) infinite;transform-origin:center;transform-box:fill-box}
 .veeTiles .fin .node{fill:#ffeede;filter:drop-shadow(0 0 3px rgba(232,150,74,.95)) drop-shadow(0 0 7px rgba(232,150,74,.5))}
 .veeTiles .fin .glow{fill:url(#vEndptA)}
@@ -206,7 +258,7 @@
    `meet`, so a viewBox 434x250 always letterboxes inside whatever box it gets.) */
 .veeTiles .vee .disc{position:absolute;left:50%;top:45%;width:min(320px,88%);aspect-ratio:1;
   transform:translate(-50%,-50%);z-index:1;pointer-events:none;
-  background:radial-gradient(circle,rgba(110,231,183,.11) 0%,rgba(110,231,183,.05) 42%,transparent 66%);
+  background:radial-gradient(circle,rgba(138,180,255,.14) 0%,rgba(138,180,255,.05) 42%,transparent 66%);
   animation:veeDisc 9s var(--vease) infinite}
 @keyframes veeDisc{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.97)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}}
 .veeTiles .vee .scrim{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(105deg,rgba(4,6,10,.78) 0%,rgba(4,6,10,.18) 36%,transparent 54%)}
@@ -423,12 +475,12 @@
 .veeTiles .openOverlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;
   background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 .veeTiles .openCard{width:min(640px,100%);height:min(86vh,820px);display:flex;flex-direction:column;
-  background:#000;border:1px solid rgba(167,243,208,.16);border-radius:22px;overflow:hidden;
-  box-shadow:0 36px 90px -28px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.05)}
+  background:#0a0c10;border:1px solid rgba(138,180,255,.22);border-radius:20px;overflow:hidden;
+  box-shadow:0 36px 90px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06)}
 .veeTiles .openTop{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex:none}
-.veeTiles .openTitle{font-family:var(--serif);font-style:italic;font-size:20px;letter-spacing:.3px;
-  color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.veeTiles .openTitle{font-family:var(--hanken);font-style:normal;font-weight:500;font-size:17px;letter-spacing:-.02em;
+  color:rgba(245,247,250,.95);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .veeTiles .openClose{flex:none;width:var(--touch);height:var(--touch);display:grid;place-items:center;
   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);
   border-radius:10px;cursor:pointer;transition:all .18s var(--vease)}
@@ -446,8 +498,8 @@
    fixed-height chrome above a full-bleed iframe, so giving the link the full
    touch target costs a few pixels of the tile, not a layout reflow. */
 .veeTiles .openBack{display:inline-flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;
-  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(167,243,208,.78);min-height:var(--touch);transition:color .18s var(--vease)}
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(158,197,255,.84);min-height:var(--touch);transition:color .18s var(--vease)}
 .veeTiles .openBack:hover{color:var(--mint)}
 .veeTiles .openSlotName{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(255,255,255,.38);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

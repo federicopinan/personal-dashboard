@@ -59,6 +59,7 @@ const SHIM = `<script>
       parent.postMessage({ source: 'vitality-tile', type: 'report', stream: stream }, '*');
     }
   };
+  window.BuilderOS = window.Vitality;
 })();
 </script>`
 

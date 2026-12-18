@@ -1,13 +1,11 @@
-import Dashboard from './app/Dashboard'
+import LandingPage from './landing/LandingPage'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Dashboard · Vitality',
+  title: 'builderOS — Your whole system on one screen',
+  description: 'One local-first brain that weighs your goals, and dedicated workspaces for training, fuel, recovery, focus, and finance.',
 }
 
-// The base is a single page: the dashboard. No auth, no backend — a fixed
-// per-browser userId keeps the localStorage namespaces (chrome, tile skins,
-// layout) stable.
 export default function Page() {
-  return <Dashboard userId="me" />
+  return <LandingPage />
 }

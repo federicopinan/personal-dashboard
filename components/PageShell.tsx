@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import WelcomeBackdrop from './WelcomeBackdrop'
+import OsShell from './OsShell'
 import styles from './PageShell.module.css'
 
 /**
@@ -52,16 +53,18 @@ export default function PageShell({
           inset: 0,
           zIndex: 2,
           pointerEvents: 'none',
-          background: 'radial-gradient(60% 45% at 50% 0%, #6EE7B71f, transparent 70%)',
+          background: 'radial-gradient(60% 45% at 50% 0%, rgba(138, 180, 255, 0.12), transparent 70%)',
         }}
       />
 
-      <div className={styles.shell} ref={shell}>
-        <Link href="/" className={styles.back}>← Dashboard</Link>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.kicker}>{kicker}</p>
-        <div className={styles.body}>{children}</div>
-      </div>
+      <OsShell>
+        <div className={styles.shell} ref={shell}>
+          <Link href="/app" className={styles.back}>← Workspace</Link>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.kicker}>{kicker}</p>
+          <div className={styles.body}>{children}</div>
+        </div>
+      </OsShell>
     </main>
   )
 }

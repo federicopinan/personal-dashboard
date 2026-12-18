@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import TasksPage from './TasksPage'
 
 export const metadata: Metadata = {
-  title: 'Tasks · Vitality',
+  title: 'Tasks · builderOS',
   description: 'One task list per local day, kept on this device.',
 }
 

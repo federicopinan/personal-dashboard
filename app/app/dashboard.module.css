@@ -31,14 +31,8 @@
   font-family: var(--font-geist), var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   position: relative;
   min-height: 100vh;
-  /* viewportFit:cover + black-translucent status bar means the page paints
-     under the notch / Dynamic Island and the home indicator. Pad the top and
-     bottom by the safe-area insets so the greeting clears the status bar and
-     the last tile clears the home indicator on iPhone. Insets are 0 on
-     desktop, so this is a no-op there. */
-  padding: calc(var(--space-10) + env(safe-area-inset-top)) var(--space-6)
-    calc(var(--space-16) + env(safe-area-inset-bottom));
-  overflow: hidden;
+  padding: 0;
+  overflow-x: clip;
 }
 
 /* Top-bar profile avatar — pinned top-right. It is the settings entry point:
@@ -96,40 +90,34 @@
 
 .shell {
   position: relative;
-  /* Lifts content above the fixed WelcomeBackdrop layers (aurora/mountains/
-     particles sit at z 0-2) so tiles and greeting stay in front. */
   z-index: 5;
   max-width: 1180px;
   margin: 0 auto;
+  padding: 28px 28px 56px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
+  gap: 24px;
 }
-
-/* ───────── Editorial greeting (parent /app dashboard) ───────── */
 
 .header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .greeting {
-  font-family: var(--font-serif), 'Times New Roman', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  /* --greet-scale (default 1) lets the user size their greeting; the font stays
-     Instrument Serif italic, the unified voice. */
-  font-size: calc(clamp(2.25rem, 4.5vw, 3.25rem) * var(--greet-scale, 1));
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--fg);
+  font-family: var(--font-geist), var(--font-inter), sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: calc(clamp(1.65rem, 3.1vw, 2.35rem) * var(--greet-scale, 1));
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #7d8590;
 }
 
 .greetingName {
-  font-style: italic;
-  /* the accented name follows the chosen wallpaper accent (mint by default) */
-  color: var(--wall-accent, var(--mint));
+  font-style: normal;
+  color: #f5f7fa;
 }
 
 .date {
@@ -145,9 +133,8 @@
    because this shorthand arrived later in the file and reset all four longhands
    at once. Phone gutters are --space-4, matching PageShell. */
 @media (max-width: 760px) {
-  .page {
-    padding: calc(var(--space-8) + env(safe-area-inset-top)) var(--space-4)
-      calc(var(--space-12) + env(safe-area-inset-bottom));
+  .shell {
+    padding: 18px 16px 36px;
   }
 }
 
@@ -163,19 +150,19 @@
 .headerRow {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: 18px;
 }
 
 .headerGem {
   flex: 0 0 auto;
-  width: 180px;
-  height: 180px;
+  width: 64px;
+  height: 64px;
 }
 
 @media (max-width: 980px) {
   .headerGem {
-    width: 140px;
-    height: 140px;
+    width: 56px;
+    height: 56px;
   }
 }
 
@@ -245,25 +232,22 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 6, 8, 0.72);
+  backdrop-filter: blur(10px);
+  animation: osSheetFade 180ms ease both;
 }
 
 .sheetCard {
   width: min(540px, 100%);
-  /* 90vh measured against the LARGE viewport, capped by the DYNAMIC viewport
-     minus the scrim's own padding. On desktop the dvh term is larger than 90vh
-     and this is exactly the 90vh it always was; on a phone it is the height of
-     the part of the screen that is actually visible, so the bottom of the
-     panel is never parked under the browser chrome with no way to scroll to it. */
   max-height: min(90vh, 100dvh - 32px);
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated, #121212);
-  border: 1px solid var(--border, #262626);
-  border-radius: 16px;
+  background: #0b0e14;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+  animation: osSheetPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .sheetTop {
@@ -398,8 +382,8 @@
 /* Any child taking focus tints the whole card, so mouse focus (which never
    fires :focus-visible) still reads as focus. */
 .dayControl:focus-within {
-  border-color: var(--mint);
-  background: rgba(110, 231, 183, 0.04);
+  border-color: var(--ice);
+  background: rgba(138, 180, 255, 0.05);
 }
 
 /* Hairline separators between the cells; the first cell has no leading rule. */
@@ -463,8 +447,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-serif), 'Times New Roman', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-geist), sans-serif;
+  font-style: normal;
+  font-weight: 500;
   font-size: var(--text-base);
   line-height: 1.2;
   color: var(--fg);
@@ -554,9 +539,9 @@
 }
 
 .dayChip[aria-pressed='true'] {
-  color: var(--mint);
-  background: rgba(110, 231, 183, 0.1);
-  border-color: rgba(110, 231, 183, 0.53);
+  color: var(--ice);
+  background: rgba(138, 180, 255, 0.14);
+  border-color: rgba(138, 180, 255, 0.48);
 }
 
 .dayChip:focus-visible {

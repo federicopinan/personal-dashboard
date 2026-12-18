@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import WelcomeBackdrop from '@/components/WelcomeBackdrop'
+import OsShell from '@/components/OsShell'
 import DashboardHeaderGem from '@/app/app/DashboardHeaderGem'
 import { CORE_TILES } from '@/lib/tiles/coreTiles'
 import {
@@ -157,7 +158,7 @@ export default function MentorPage({
   if (!mounted) return null
 
   const act = list.find((g) => g.id === active) ?? list[0]
-  const accent = act?.accent ?? '#6EE7B7'
+  const accent = act?.accent ?? '#8AB4FF'
   // A weight the board cannot show is not part of the equation. A goal saved
   // while a tile existed keeps that tile's key forever (withShippedWeights only
   // fills absent keys, it never strips present ones), so a retired id would
@@ -237,41 +238,8 @@ export default function MentorPage({
     textTransform: 'uppercase',
   }
 
-  return (
-    <main className="grain-overlay" style={{ minHeight: '100vh', position: 'relative', ['--wall-accent' as string]: accent }}>
-      {/* entrance: the mentor rises to the top centre and everything fades in under it */}
-      <style>{`
-        @keyframes mentorIn { from { opacity: 0; transform: translateY(26px) scale(.86) } to { opacity: 1; transform: none } }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-        @keyframes mentorPulse { 0% { transform: scale(1) } 40% { transform: scale(1.16) rotate(-2deg) } 100% { transform: scale(1) } }
-        @keyframes bpVeil { from { opacity: 0 } to { opacity: 1 } }
-        @keyframes bpIn { from { opacity: 0; transform: translateY(22px) scale(.94) } to { opacity: 1; transform: none } }
-        @keyframes bpRow { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
-
-        /* The delete confirm. Its entrance is the same rise the rest of the page
-           uses, and it is the one thing here gated on prefers-reduced-motion: a
-           confirm that flies in is a confirm the user did not ask for, so under
-           reduce it appears with no motion at all. Inline animation declarations
-           are the reason this needs a class — an inline style is not reachable by
-           a media query, which is exactly why dashboard.module.css exists. */
-        @media (prefers-reduced-motion: reduce) {
-          .mentorConfirmVeil, .mentorConfirmCard { animation: none !important; }
-        }
-      `}</style>
-      {!overlay && <WelcomeBackdrop />}
-      <div
-        aria-hidden
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 1,
-          pointerEvents: 'none',
-          background: `radial-gradient(60% 45% at 50% 0%, ${accent}24, transparent 70%)`,
-          transition: 'background 1.2s ease',
-        }}
-      />
-
-      <div style={{ position: 'relative', zIndex: 5, width: 'min(880px, calc(100vw - 40px))', margin: '0 auto', padding: '26px 0 90px', textAlign: 'center' }}>
+  const inner = (
+      <div style={{ position: 'relative', zIndex: 5, width: 'min(880px, calc(100% - 32px))', margin: '0 auto', padding: '26px 0 90px', textAlign: 'center' }}>
         {overlay ? (
           <button
             type="button"
@@ -286,11 +254,11 @@ export default function MentorPage({
               padding: 0,
             }}
           >
-            ← board
+            ← Workspace
           </button>
         ) : (
-          <a href="/" style={{ float: 'left', color: 'var(--muted, #8a8f98)', fontSize: 13, textDecoration: 'none' }}>
-            ← Dashboard
+          <a href="/app" style={{ float: 'left', color: 'var(--muted, #8a8f98)', fontSize: 13, textDecoration: 'none' }}>
+            ← Workspace
           </a>
         )}
 
@@ -315,8 +283,8 @@ export default function MentorPage({
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'center' }}>
             <span aria-hidden style={{ flex: 1, maxWidth: 180, height: 1, background: `linear-gradient(to right, transparent, ${accent}55)`, transition: 'background .8s ease' }} />
-            <h1 style={{ fontFamily: 'var(--font-serif), Georgia, serif', fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(30px, 4.6vw, 44px)', color: 'var(--fg, #fff)', margin: 0 }}>
-              ai mentor
+            <h1 style={{ fontFamily: 'var(--font-geist), sans-serif', fontWeight: 500, letterSpacing: '-0.03em', fontSize: 'clamp(28px, 4.2vw, 40px)', color: 'var(--fg, #f5f7fa)', margin: 0 }}>
+              builderOS Brain
             </h1>
             <span aria-hidden style={{ flex: 1, maxWidth: 180, height: 1, background: `linear-gradient(to left, transparent, ${accent}55)`, transition: 'background .8s ease' }} />
           </div>
@@ -336,7 +304,7 @@ export default function MentorPage({
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center', marginTop: 34, animation: 'fadeUp .8s ease .25s both' }}>
           {list.map((g) => {
             const on = g.id === active
-            const gA = g.accent ?? '#6EE7B7'
+            const gA = g.accent ?? '#8AB4FF'
             const isOverall = g.id === 'overall'
             return (
               <span key={g.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
@@ -532,7 +500,7 @@ export default function MentorPage({
               </p>
               <h2
                 id="mentorConfirmTitle"
-                style={{ fontFamily: 'var(--font-serif), Georgia, serif', fontStyle: 'italic', fontWeight: 400, fontSize: 25, color: 'var(--fg, #fff)', margin: 0 }}
+                style={{ fontFamily: 'var(--font-geist), sans-serif', fontWeight: 500, letterSpacing: '-0.025em', fontSize: 23, color: 'var(--fg, #f5f7fa)', margin: 0 }}
               >
                 Delete {pendingDelete.title}?
               </h2>
@@ -672,7 +640,7 @@ export default function MentorPage({
           <span aria-hidden style={{ fontFamily: 'var(--font-serif), Georgia, serif', fontSize: 34, fontWeight: 300, color: `${accent}88`, transition: 'color .8s ease' }}>
             =
           </span>
-          <h2 style={{ fontFamily: 'var(--font-serif), Georgia, serif', fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(24px, 3.6vw, 34px)', color: 'var(--fg, #fff)', margin: '10px 0 0' }}>
+          <h2 style={{ fontFamily: 'var(--font-geist), sans-serif', fontWeight: 500, letterSpacing: '-0.03em', fontSize: 'clamp(22px, 3.2vw, 32px)', color: 'var(--fg, #f5f7fa)', margin: '10px 0 0' }}>
             {act?.title}
           </h2>
 
@@ -736,57 +704,87 @@ export default function MentorPage({
           </p>
         </div>
 
-        {/* write a new goal — the mentor shapes it */}
-        <div
-          style={{
-            display: 'flex',
-            gap: 10,
-            alignItems: 'center',
-            width: 'min(560px, 100%)',
-            margin: '54px auto 0',
-            border: '1px dashed var(--border, #333)',
-            borderRadius: 999,
-            padding: '6px 8px 6px 18px',
-            animation: 'fadeUp .8s ease .7s both',
-          }}
-        >
-          <input
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value)
-              if (draftError) setDraftError('')
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') addGoal()
-            }}
-            placeholder="Write a goal, raw — the mentor shapes and weighs it."
-            style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', color: 'var(--fg, #fff)', fontSize: 13.5 }}
-          />
-          <button
-            type="button"
-            onClick={addGoal}
+        {/* write a new goal — the brain shapes it */}
+        <div style={{ width: 'min(560px, 100%)', margin: '48px auto 0', animation: 'fadeUp .8s ease .7s both' }}>
+          <div
             style={{
-              flex: '0 0 auto',
-              background: accent,
-              color: '#0a0f0c',
-              border: 'none',
-              borderRadius: 999,
-              padding: '9px 16px',
-              fontWeight: 600,
-              fontSize: 12.5,
-              cursor: 'pointer',
-              transition: 'background .8s ease',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 10,
+              alignItems: 'center',
+              border: '1px solid rgba(255,255,255,.1)',
+              background: '#0b0e14',
+              borderRadius: 16,
+              padding: '8px 10px 8px 16px',
             }}
           >
-            Give it to the mentor
-          </button>
+            <input
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                if (draftError) setDraftError('')
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') addGoal()
+              }}
+              placeholder="Write a goal, raw — the Brain shapes and weighs it."
+              style={{ flex: '1 1 200px', minWidth: 0, minHeight: 38, background: 'transparent', border: 'none', outline: 'none', color: 'var(--fg, #f5f7fa)', fontSize: 14 }}
+            />
+            <button
+              type="button"
+              onClick={addGoal}
+              style={{
+                flex: '0 0 auto',
+                background: accent,
+                color: '#050b18',
+                border: 'none',
+                borderRadius: 999,
+                padding: '10px 18px',
+                minHeight: 40,
+                fontWeight: 600,
+                fontSize: 13,
+                cursor: 'pointer',
+                transition: 'background .4s ease',
+              }}
+            >
+              Add to Brain
+            </button>
+          </div>
           {draftError && (
-            <p role="status" style={{ ...mono, fontSize: 10.5, color: '#ff6b6b', margin: '12px 0 0', letterSpacing: '.04em', textTransform: 'none' }}>
+            <p role="status" style={{ ...mono, fontSize: 11, color: '#ff6b6b', margin: '10px 0 0', letterSpacing: '.04em', textTransform: 'none' }}>
               {draftError}
             </p>
           )}
         </div>
       </div>
+  )
+
+  return (
+    <main className="grain-overlay" style={{ minHeight: '100vh', position: 'relative', ['--wall-accent' as string]: accent }}>
+      <style>{`
+        @keyframes mentorIn { from { opacity: 0; transform: translateY(20px) scale(.92) } to { opacity: 1; transform: none } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+        @keyframes mentorPulse { 0% { transform: scale(1) } 40% { transform: scale(1.12) rotate(-2deg) } 100% { transform: scale(1) } }
+        @keyframes bpVeil { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes bpIn { from { opacity: 0; transform: translateY(18px) scale(.96) } to { opacity: 1; transform: none } }
+        @keyframes bpRow { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+        @media (prefers-reduced-motion: reduce) {
+          .mentorConfirmVeil, .mentorConfirmCard { animation: none !important; }
+        }
+      `}</style>
+      {!overlay && <WelcomeBackdrop />}
+      <div
+        aria-hidden
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 1,
+          pointerEvents: 'none',
+          background: `radial-gradient(60% 45% at 50% 0%, ${accent}1f, transparent 70%)`,
+          transition: 'background 1.2s ease',
+        }}
+      />
+      {overlay ? inner : <OsShell>{inner}</OsShell>}
     </main>
   )
 }

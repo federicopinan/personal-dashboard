@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import BookmarksPage from './BookmarksPage'
 
 export const metadata: Metadata = {
-  title: 'Bookmarks · Vitality',
+  title: 'Bookmarks · builderOS',
   description: 'Your go-to links — favicons, names, one tap to open.',
 }
 

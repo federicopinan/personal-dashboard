@@ -34,13 +34,13 @@
 /* The clock face — same Instrument Serif italic as the greeting, just
    smaller. tabular-nums so the seconds don't shimmy as the digits change. */
 .clock {
-  font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
   line-height: 1;
-  letter-spacing: -0.01em;
-  color: var(--fg, #fff);
+  letter-spacing: -0.02em;
+  color: var(--fg, #f5f7fa);
   font-variant-numeric: tabular-nums;
 }
 
@@ -52,24 +52,22 @@
 }
 
 .temp {
-  font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1rem, 2vw, 1.25rem);
   line-height: 1;
-  color: var(--fg, #fff);
+  color: var(--fg, #f5f7fa);
   font-variant-numeric: tabular-nums;
 }
 
-/* Muted em-dashes shown while the weather endpoint is loading (or when
-   the snapshot has no temp/condition yet). Anything beats a fake number. */
 .placeholder {
-  font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
-  font-style: italic;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-style: normal;
   font-weight: 400;
-  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-size: clamp(1rem, 2vw, 1.25rem);
   line-height: 1;
-  color: var(--muted, rgba(255, 255, 255, 0.4));
+  color: var(--muted, #7d8590);
   font-variant-numeric: tabular-nums;
 }
 
@@ -82,10 +80,10 @@
 }
 
 .locationText {
-  font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
-  font-style: italic;
-  font-size: 0.95rem;
-  color: var(--fg, #fff);
+  font-family: var(--font-geist), sans-serif;
+  font-style: normal;
+  font-size: 0.88rem;
+  color: var(--muted-strong, #b1bac4);
   overflow-wrap: anywhere;
 }
 

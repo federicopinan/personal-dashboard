@@ -8,6 +8,7 @@ import { carryTasks, moveTask, readTasks, validTime, withTime, type Task } from 
 // class-name map, so importing it from here costs no layout coupling and the
 // reviewed block stays where it is.
 import styles from '@/app/app/dashboard.module.css'
+import taskStyles from './tasks.module.css'
 
 /**
  * Tasks — one list per local calendar day. Each day is its own
@@ -154,9 +155,9 @@ export default function TasksSection() {
   }
 
   return (
-    <div style={{ marginTop: 32 }}>
-      <h3 style={{ fontSize: 14, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--muted)', margin: '0 0 12px' }}>Tasks by local date</h3>
-      {error && <p role="alert" style={{ color: '#ff8b8b', fontSize: 13 }}>{error}</p>}
+    <div className={taskStyles.wrap}>
+      <h3 className={taskStyles.sectionHeading}>Tasks by local date</h3>
+      {error && <p role="alert" className={taskStyles.error}>{error}</p>}
       <div className={styles.dayPick}>
         <label className={styles.dayLabel} htmlFor={dayFieldId}>Task day</label>
         <div className={styles.dayControl}>
@@ -225,51 +226,59 @@ export default function TasksSection() {
           sentence is what the title and aria-label say, so nothing about what it
           does is lost — the heading above already scopes it to a day, and the
           tooltip reads the same on a mouse as on a thumb. */}
-      <button type="button" disabled={!ready || loadFailed} onClick={() => { try { const prior = readTasks(localStorage, shiftDayKey(day, -1)); const next = carryTasks(tasks, prior); if (next.length > tasks.length) save(next); else setError('No new incomplete tasks to carry forward.') } catch { setError('Could not read the previous date’s tasks.') } }} title="Carry incomplete tasks from previous date" aria-label="Carry incomplete tasks from previous date" style={{ marginBottom: 12, minHeight: 'var(--touch)', padding: '0 14px', borderRadius: 8, background: 'transparent', color: 'var(--fg)', border: '1px solid var(--border)' }}>Carry forward</button>
-      {/* flexWrap + minWidth:0 on the input is what makes this row survive 320px:
-          the Add button is nowrap and must not shrink, so the input is the only
-          thing allowed to give way — and when the row runs out of room it wraps
-          the buttons onto a second line at full width instead of overflowing. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+      <button type="button" disabled={!ready || loadFailed} onClick={() => { try { const prior = readTasks(localStorage, shiftDayKey(day, -1)); const next = carryTasks(tasks, prior); if (next.length > tasks.length) save(next); else setError('No new incomplete tasks to carry forward.') } catch { setError('Could not read the previous date’s tasks.') } }} title="Carry incomplete tasks from previous date" aria-label="Carry incomplete tasks from previous date" className={taskStyles.carryBtn}>Carry forward</button>
+      <div className={taskStyles.composer}>
         <input
           aria-label="Task description"
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') addTask() }}
           placeholder="Add a task..."
-          style={{ flex: '1 1 180px', minWidth: 0, padding: '10px 14px', minHeight: 'var(--touch)', borderRadius: 8, border: '1px solid var(--border, #262626)', background: 'var(--bg, #0a0a0a)', color: 'var(--fg, #fff)', fontSize: 16, outline: 'none' }}
+          className={taskStyles.textInput}
         />
-        <label>Task date <input type="date" value={newDate || day} onChange={e => setNewDate(e.target.value)} style={{ maxWidth: '100%' }} /></label>
-        <label>Task time (optional) <input type="time" value={newTime} onChange={e => setNewTime(e.target.value)} /></label>
-        <button disabled={!ready || loadFailed} onClick={addTask} style={{ padding: '0 18px', minHeight: 'var(--touch)', borderRadius: 8, border: 'none', background: 'var(--mint, #6EE7B7)', color: 'var(--mint-ink, #042a1c)', fontWeight: 600, cursor: 'pointer', fontSize: 14, whiteSpace: 'nowrap' }}>
+        <label className={taskStyles.fieldPill}>
+          <span>Date</span>
+          <input type="date" value={newDate || day} onChange={e => setNewDate(e.target.value)} className={taskStyles.nativeInput} />
+        </label>
+        <label className={taskStyles.fieldPill}>
+          <span>Time</span>
+          <input type="time" value={newTime} onChange={e => setNewTime(e.target.value)} className={taskStyles.nativeInput} />
+        </label>
+        <button disabled={!ready || loadFailed} onClick={addTask} className={taskStyles.primaryBtn}>
           Add
         </button>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className={taskStyles.list}>
         {ready && tasks.map(t => (
-          <div key={t.id} style={{ flexWrap: 'wrap', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 6px 4px 0', background: 'var(--bg-elevated, #121212)', borderRadius: 8, border: '1px solid var(--border, #1c1c1c)' }}>
-            {/* The checkbox is 20px; the label around it is the 44px target, and
-                because it wraps the input a tap on the label toggles the task
-                exactly as a tap on the box does. */}
-            <label style={{ display: 'grid', placeItems: 'center', flex: '0 0 auto', width: 'var(--touch)', minHeight: 'var(--touch)', cursor: 'pointer' }}>
-              <input type="checkbox" aria-label={`Complete ${t.text}`} checked={t.done} onChange={() => toggle(t.id)} style={{ accentColor: 'var(--mint, #6EE7B7)', width: 20, height: 20, cursor: 'pointer' }} />
+          <div key={t.id} className={taskStyles.row}>
+            <label className={taskStyles.checkWrap}>
+              <input type="checkbox" aria-label={`Complete ${t.text}`} checked={t.done} onChange={() => toggle(t.id)} className={taskStyles.checkbox} />
             </label>
-            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontSize: 14, color: 'var(--fg)', textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.5 : 1 }}>{t.text}{t.time && <span> — {t.time}</span>}</span>
-            <button type="button" onClick={() => { setEditing(t.id); setEditDate(day); setEditTime(t.time || '') }} aria-label={`Edit schedule for ${t.text}`}>Edit</button>
-            {editing === t.id && <div style={{ flex: '1 1 100%', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <label>Date for {t.text} <input type="date" value={editDate} onChange={e => setEditDate(e.target.value)} style={{ maxWidth: '100%' }} /></label>
-              <label>Time for {t.text} (optional) <input type="time" value={editTime} onChange={e => setEditTime(e.target.value)} /></label>
-              <button type="button" onClick={() => setEditTime('')}>Clear time</button>
-              <button type="button" onClick={() => saveEdit(t)}>Save</button>
-              <button type="button" onClick={() => setEditing(null)}>Cancel</button>
-            </div>}
-            <button onClick={() => deleteTask(t.id)} style={{ flex: '0 0 auto', display: 'grid', placeItems: 'center', width: 'var(--touch)', height: 'var(--touch)', background: 'transparent', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 18, lineHeight: 1 }} title="Delete" aria-label={`Delete ${t.text}`}>×</button>
+            <span className={taskStyles.taskText} style={{ textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.5 : 1 }}>
+              {t.text}
+              {t.time && <span className={taskStyles.taskTime}>{t.time}</span>}
+            </span>
+            <button type="button" className={taskStyles.ghostBtn} onClick={() => { setEditing(t.id); setEditDate(day); setEditTime(t.time || '') }} aria-label={`Edit schedule for ${t.text}`}>Edit</button>
+            {editing === t.id && (
+              <div className={taskStyles.editBar}>
+                <label className={taskStyles.fieldPill}>
+                  <span>Date</span>
+                  <input type="date" value={editDate} onChange={e => setEditDate(e.target.value)} className={taskStyles.nativeInput} />
+                </label>
+                <label className={taskStyles.fieldPill}>
+                  <span>Time</span>
+                  <input type="time" value={editTime} onChange={e => setEditTime(e.target.value)} className={taskStyles.nativeInput} />
+                </label>
+                <button type="button" className={taskStyles.ghostBtn} onClick={() => setEditTime('')}>Clear time</button>
+                <button type="button" className={taskStyles.primaryBtn} onClick={() => saveEdit(t)}>Save</button>
+                <button type="button" className={taskStyles.ghostBtn} onClick={() => setEditing(null)}>Cancel</button>
+              </div>
+            )}
+            <button onClick={() => deleteTask(t.id)} className={taskStyles.deleteBtn} title="Delete" aria-label={`Delete ${t.text}`}>×</button>
           </div>
         ))}
-        {!ready && <p role="status" style={{ color: 'var(--muted)', fontSize: 13, margin: 0 }}>Loading tasks...</p>}
-        {/* Never while a load error is on screen, for the same reason the notes
-            list waits: "No tasks for this date" would be a guess, not a read. */}
-        {ready && !error && tasks.length === 0 && <p style={{ color: 'var(--muted)', fontSize: 13, margin: 0 }}>No tasks for this date.</p>}
+        {!ready && <p role="status" className={taskStyles.statusText}>Loading tasks...</p>}
+        {ready && !error && tasks.length === 0 && <p className={taskStyles.statusText}>No tasks for this date.</p>}
       </div>
     </div>
   )

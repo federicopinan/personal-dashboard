@@ -13,6 +13,19 @@ import { initVeeTiles } from '@/components/veeTilesAnim'
 import { useTileHost } from '@/lib/tiles/useTileHost'
 import { withBridge } from '@/lib/tiles/tileBridge'
 import type { DashboardChrome } from '@/lib/tiles/dashboardChrome'
+import BrainOrb, { type OrbTone } from '@/components/BrainOrb'
+
+function bezelFor(id: string): 'emerald' | 'amber' | 'cobalt' | 'slate' {
+  if (id === 'train' || id === 'fuel') return 'emerald'
+  if (id === 'finance' || id === 'peak') return 'amber'
+  if (id === 'sleep' || id === 'screen') return 'cobalt'
+  return 'slate'
+}
+
+function orbToneFor(id: string): OrbTone {
+  if (id === 'vee') return 'ice'
+  return bezelFor(id)
+}
 
 /**
  * The base dashboard grid. Every tile is an inert slot: the beautiful poster is
@@ -45,18 +58,20 @@ type FilledMap = Record<string, string> // slotId -> sealed HTML
 // re-scan right after the harness wrote a file is never answered from cache.
 const fetchTile: TileFetcher = (url) => fetch(url, { cache: 'no-store' })
 
-/* ── the Vee centre art (wire feeds + ring pulse), animated by veeTilesAnim ── */
+/* ── the Brain centre art (radial constellation + wire feeds) ── */
 function VeeArt() {
   return (
     <>
       <div className="disc" />
       <svg className="art" viewBox="0 0 434 250">
-        <path className="wire" style={{ stroke: 'rgba(167,243,208,.2)' }} d="M216 66 V2" />
-        <path className="wire" style={{ stroke: 'rgba(185,163,255,.2)' }} d="M262 96 H300 V40 H760" />
-        <path className="wire" style={{ stroke: 'rgba(232,200,120,.2)' }} d="M262 140 H320 V192 H760" />
-        <path className="wire" style={{ stroke: 'rgba(167,243,208,.2)' }} d="M190 158 V248" />
-        <path className="wire" style={{ stroke: 'rgba(185,163,255,.2)' }} d="M170 140 H114 V192 H-326" />
-        <path className="wire" style={{ stroke: 'rgba(232,200,120,.2)' }} d="M170 96 H134 V56 H-326" />
+        <circle cx="217" cy="112" r="78" fill="none" stroke="rgba(138,180,255,.12)" strokeDasharray="3 5" />
+        <circle cx="217" cy="112" r="118" fill="none" stroke="rgba(255,255,255,.06)" strokeDasharray="2 6" />
+        <path className="wire" style={{ stroke: 'rgba(138,180,255,.22)' }} d="M216 66 V2" />
+        <path className="wire" style={{ stroke: 'rgba(74,222,128,.2)' }} d="M262 96 H300 V40 H760" />
+        <path className="wire" style={{ stroke: 'rgba(245,158,11,.2)' }} d="M262 140 H320 V192 H760" />
+        <path className="wire" style={{ stroke: 'rgba(138,180,255,.22)' }} d="M190 158 V248" />
+        <path className="wire" style={{ stroke: 'rgba(96,165,250,.22)' }} d="M170 140 H114 V192 H-326" />
+        <path className="wire" style={{ stroke: 'rgba(245,158,11,.2)' }} d="M170 96 H134 V56 H-326" />
         <g className="feedgrp">
           <path className="feed" pathLength="100" d="M216 2 V66" />
           <path className="feed" pathLength="100" d="M760 40 H300 V96 H262" />
@@ -65,16 +80,18 @@ function VeeArt() {
           <path className="feed" pathLength="100" d="M-326 192 H114 V140 H170" />
           <path className="feed" pathLength="100" d="M-326 56 H134 V96 H170" />
         </g>
-        <rect className="chip" x="170" y="66" width="92" height="92" rx="24" />
         <g className="ringgrp">
-          <rect className="ring-soft" x="170" y="66" width="92" height="92" rx="24" />
-          <rect className="ring-line" x="170" y="66" width="92" height="92" rx="24" />
+          <circle className="ring-soft" cx="217" cy="112" r="42" />
+          <circle className="ring-line" cx="217" cy="112" r="42" />
         </g>
         <g className="vgrp">
-          <path className="v-base" d="M201 96 L216 129 L231 96" />
-          <path className="vm" d="M201 96 L216 129 L231 96" />
+          <circle className="v-base" cx="217" cy="112" r="35" />
+          <circle className="vm" cx="217" cy="112" r="35" />
         </g>
       </svg>
+      <div className="brainCenterOrb" aria-hidden="true">
+        <BrainOrb size={60} tone="ice" />
+      </div>
       <div className="scrim" />
     </>
   )
@@ -152,14 +169,16 @@ function TileFace({
   // no descriptor: it gets a name derived from its id, no corner index, no
   // glyph and no art — a neutral glass face. The old `core!.label` / `core!.art`
   // threw on exactly this id and took the whole board down with it.
-  const label = isVee ? VEE_TILE.label : (core?.label ?? humanizeTileId(id))
+  const label = isVee ? 'Brain' : (core?.label ?? humanizeTileId(id))
   const index = isVee ? VEE_TILE.index : core?.index
   const variant = (core?.variant || (isVee ? 'vee' : undefined)) as string | undefined
   const orb = !isVee && core ? core.orb : undefined
+  const bezel = isVee ? undefined : bezelFor(id)
   const style: CSSProperties = { position: 'relative', ...fixed }
   return (
     <div
       data-size={isVee ? coreDefaultSize('vee') : coreDefaultSize(id)}
+      data-bezel={bezel}
       data-orb={orb?.mode}
       data-roam={orb?.roam}
       data-pt={orb?.pt}
@@ -167,6 +186,7 @@ function TileFace({
       style={style}
     >
       <div className="aurora" />
+      {!isVee && <div className="monitorInner" aria-hidden="true" />}
 
       {isVee ? <VeeArt /> : core?.art}
 
@@ -178,12 +198,15 @@ function TileFace({
         <span className="label">{label}</span>
       ) : (
         <div className="cap">
-          <span className="label">{label}</span>
+          <span className="capRow">
+            <BrainOrb size={18} tone={orbToneFor(id)} pulse={false} />
+            <span className="label">{label}</span>
+          </span>
         </div>
       )}
-      <span className="arrow">→</span>
+      <span className="arrow">↗</span>
 
-      {weight != null && <RollPct value={weight} color={accent ?? '#6EE7B7'} />}
+      {weight != null && <RollPct value={weight} color={accent ?? '#8AB4FF'} />}
 
       {/* Inert: clicking opens the slot (filled tile or connector), never navigates. */}
       <button type="button" className="hit" aria-label={`Open ${label}`} onClick={onOpen} />
@@ -239,7 +262,7 @@ function OpenTileOverlay({
       <div className="openCard">
         <div className="openTop">
           <button type="button" className="openBack" onClick={onClose}>
-            <span aria-hidden="true">←</span> Dashboard
+            <span aria-hidden="true">←</span> Workspace
           </button>
           <span className="openSlotName">{slot.name}</span>
         </div>
@@ -273,7 +296,7 @@ function OpenTileOverlay({
 /* ── the connector: how to build (and hook up) an empty slot ── */
 function ConnectorOverlay({ id, label, onClose }: { id: string; label: string; onClose: () => void }) {
   const path = `public/tiles/${id}.html`
-  const prompt = `Build a "${label}" tile for my Vitality dashboard as ONE self-contained HTML file (all CSS and JS inline, no external requests). Dark background, mint #6EE7B7. Save and load with await window.Vitality.save(data) and await window.Vitality.load() (the dashboard provides window.Vitality, do not use localStorage). Write it to ${path}.`
+  const prompt = `Build a "${label}" tile for my builderOS workspace as ONE self-contained HTML file (all CSS and JS inline, no external requests). Dark obsidian background (#050608), ice-blue accent (#8AB4FF). Save and load with await window.BuilderOS.save(data) and await window.BuilderOS.load() (window.Vitality is also aliased; do not use localStorage). Write it to ${path}.`
   const [copied, setCopied] = useState(false)
   const copy = () => {
     navigator.clipboard?.writeText(prompt).then(() => {
@@ -408,7 +431,7 @@ function NewTileOverlay({ onClose, onRescan }: { onClose: () => void; onRescan: 
   //     harness doesn't ship the slash command. Kept as a secondary
   //     affordance behind a copy button.
   const command = `/tile ${shown}`
-  const prompt = `Build a "${shown}" tile for my Vitality dashboard as ONE self-contained HTML file (all CSS and JS inline, no external requests). Dark background, mint #6EE7B7. Save and load with await window.Vitality.save(data) and await window.Vitality.load() (the dashboard provides window.Vitality, do not use localStorage). Write it to ${tileFilePath(shown)}, add "${shown}" to the "tiles" array in public/tiles/manifest.json, and follow the sealed tile contract in .claude/commands/tile.md.`
+  const prompt = `Build a "${shown}" tile for my builderOS workspace as ONE self-contained HTML file (all CSS and JS inline, no external requests). Dark obsidian background (#050608), ice-blue accent (#8AB4FF). Save and load with await window.BuilderOS.save(data) and await window.BuilderOS.load() (window.Vitality is also aliased; do not use localStorage). Write it to ${tileFilePath(shown)}, add "${shown}" to the "tiles" array in public/tiles/manifest.json, and follow the sealed tile contract in .claude/commands/tile.md.`
 
   const copyText = (text: string, setFlag: (v: boolean) => void) => {
     navigator.clipboard?.writeText(text).then(() => {
@@ -448,7 +471,7 @@ function NewTileOverlay({ onClose, onRescan }: { onClose: () => void; onRescan: 
           </button>
         </div>
         <div className="openStage" style={{ display: 'block', overflow: 'auto', padding: '24px 26px 26px' }}>
-          <p style={{ margin: 0, color: 'var(--fg)', fontSize: 19, fontFamily: 'var(--font-serif), Georgia, serif', fontStyle: 'italic' }}>
+          <p style={{ margin: 0, color: 'var(--fg)', fontSize: 18, fontFamily: 'var(--font-geist), sans-serif', fontWeight: 500, letterSpacing: '-0.02em' }}>
             Run this command in your AI CLI.
           </p>
           <p style={{ margin: '10px 0 0', color: 'var(--muted)', fontSize: 13.5, lineHeight: 1.65 }}>
@@ -491,9 +514,9 @@ function NewTileOverlay({ onClose, onRescan }: { onClose: () => void; onRescan: 
               alignItems: 'center',
               gap: 10,
               padding: '14px 16px',
-              border: '1px solid var(--mint)',
+              border: '1px solid rgba(138, 180, 255, 0.45)',
               borderRadius: 12,
-              background: 'rgba(110, 231, 183, 0.05)',
+              background: 'rgba(138, 180, 255, 0.07)',
             }}
           >
             <code
@@ -647,27 +670,26 @@ function EmptyCanvas({ onBack }: { onBack: () => void }) {
     >
       <h1
         style={{
-          fontFamily: 'Georgia, "Times New Roman", serif',
-          fontStyle: 'italic',
-          fontWeight: 400,
-          fontSize: 'clamp(40px, 7vw, 76px)',
-          color: '#fff',
+          fontFamily: 'var(--font-geist), sans-serif',
+          fontWeight: 500,
+          fontSize: 'clamp(36px, 6vw, 64px)',
+          color: '#f5f7fa',
           margin: 0,
-          letterSpacing: '-.015em',
+          letterSpacing: '-0.035em',
         }}
       >
         See the vision.
       </h1>
-      <p style={{ color: '#6EE7B7', fontSize: 'clamp(15px, 2.4vw, 21px)', margin: '18px 0 0', letterSpacing: '.02em' }}>
+      <p style={{ color: '#8AB4FF', fontSize: 'clamp(15px, 2.4vw, 20px)', margin: '16px 0 0', letterSpacing: '-0.01em' }}>
         You can create anything.
       </p>
       <button
         type="button"
         onClick={onBack}
         style={{
-          marginTop: 42,
-          background: '#6EE7B7',
-          color: '#04140d',
+          marginTop: 38,
+          background: '#9EC5FF',
+          color: '#050B18',
           border: 'none',
           borderRadius: 999,
           padding: '0 28px',
@@ -675,11 +697,11 @@ function EmptyCanvas({ onBack }: { onBack: () => void }) {
           display: 'inline-flex',
           alignItems: 'center',
           fontWeight: 600,
-          fontSize: 15,
+          fontSize: 14.5,
           cursor: 'pointer',
         }}
       >
-        ← Back to dashboard
+        ← Back to workspace
       </button>
     </div>
   )
@@ -701,32 +723,31 @@ function VisionEmptyState({ onNewTile }: { onNewTile: () => void }) {
     >
       <h1
         style={{
-          fontFamily: 'Georgia, "Times New Roman", serif',
-          fontStyle: 'italic',
-          fontWeight: 400,
-          fontSize: 'clamp(36px, 6vw, 68px)',
-          color: 'var(--fg, #fff)',
+          fontFamily: 'var(--font-geist), sans-serif',
+          fontWeight: 500,
+          fontSize: 'clamp(34px, 5.5vw, 58px)',
+          color: 'var(--fg, #f5f7fa)',
           margin: 0,
-          letterSpacing: '-.015em',
+          letterSpacing: '-0.035em',
         }}
       >
         See the vision.
       </h1>
-      <p style={{ color: '#6EE7B7', fontSize: 'clamp(15px, 2.4vw, 20px)', margin: '16px 0 0', letterSpacing: '.02em' }}>
+      <p style={{ color: '#8AB4FF', fontSize: 'clamp(15px, 2.4vw, 19px)', margin: '14px 0 0' }}>
         You can create anything.
       </p>
-      <p style={{ color: 'var(--muted, #8a8f98)', fontSize: 14, margin: '28px 0 0', maxWidth: 460, lineHeight: 1.65 }}>
-        This board is yours, and empty. Build your own tile with <strong style={{ color: 'var(--fg, #fff)' }}>+ New
-        tile</strong> — or run <code style={{ color: '#6EE7B7' }}>/vitality</code> in Claude Code to load the full
-        dashboard we built.
+      <p style={{ color: 'var(--muted, #7d8590)', fontSize: 14, margin: '24px 0 0', maxWidth: 460, lineHeight: 1.65 }}>
+        This workspace is yours, and empty. Build your own module with <strong style={{ color: 'var(--fg, #f5f7fa)' }}>+ New
+        module</strong> — or run <code style={{ color: '#8AB4FF' }}>/vitality</code> in your AI CLI to load the default
+        builderOS modules.
       </p>
       <button
         type="button"
         onClick={onNewTile}
         style={{
-          marginTop: 30,
-          background: '#6EE7B7',
-          color: '#04140d',
+          marginTop: 28,
+          background: '#9EC5FF',
+          color: '#050B18',
           border: 'none',
           borderRadius: 999,
           padding: '0 26px',
@@ -749,9 +770,10 @@ interface DashboardGridProps {
   chrome?: DashboardChrome
   gymRequest?: number
   onGymOpened?: () => void
+  searchQuery?: string
 }
 
-export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: DashboardGridProps) {
+export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened, searchQuery = '' }: DashboardGridProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const [filled, setFilled] = useState<FilledMap>({})
@@ -768,6 +790,7 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
   const [goal, setGoal] = useState<Goal | undefined>(undefined) // active goal: drives %s, colors, the mentor kicker
   const [mentorAlive, setMentorAlive] = useState(false) // the mentor comes to life OVER the board — no page load
   const [xPeek, setXPeek] = useState(true) // the `x = %s` breakdown: flashes on change, fades after 5s (the `x` stays)
+  const [viewMode, setViewMode] = useState<'space' | 'grid' | 'focus'>('grid')
   const dragId = useRef<string | null>(null)
   const filledRef = useRef<FilledMap>({})
   const gymAwaiting = useRef(false)
@@ -814,6 +837,8 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
       const r = JSON.parse(window.localStorage.getItem('vitality:eq:removed') || 'null')
       if (Array.isArray(r)) setRemoved(r.filter((x) => typeof x === 'string'))
       setGoal(readActiveGoal())
+      const savedView = window.localStorage.getItem('vitality:viewMode')
+      if (savedView === 'space' || savedView === 'grid' || savedView === 'focus') setViewMode(savedView)
     } catch {
       /* ignore */
     }
@@ -1004,12 +1029,12 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
               key={goal?.id ?? 'none'}
               style={{
                 display: 'inline-block',
-                fontFamily: 'Georgia, "Times New Roman", serif',
-                fontStyle: 'italic',
-                fontWeight: 400,
-                fontSize: 'clamp(22px, 3.2vw, 34px)',
-                color: goal?.accent ?? 'var(--mint, #6EE7B7)',
-                textShadow: `0 0 34px ${goal?.accent ?? '#6EE7B7'}44`,
+                fontFamily: 'var(--font-geist), var(--font-inter), sans-serif',
+                fontStyle: 'normal',
+                fontWeight: 500,
+                letterSpacing: '-0.03em',
+                fontSize: 'clamp(22px, 3vw, 32px)',
+                color: goal?.accent ?? 'var(--ice, #8AB4FF)',
                 overflowWrap: 'anywhere',
               }}
             >
@@ -1020,8 +1045,8 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
 
           {/* y = the goal picker — every goal visible, one tap to switch */}
           <div className="equationPicker" style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic', fontSize: 22, color: goal?.accent ?? 'var(--mint, #6EE7B7)', transition: 'color .8s ease' }}>y</span>
-            <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--muted, #8a8f98)' }}>=</span>
+            <span style={{ fontFamily: 'var(--font-geist), sans-serif', fontWeight: 600, fontSize: 18, color: goal?.accent ?? 'var(--ice, #8AB4FF)', transition: 'color .8s ease' }}>y</span>
+            <span style={{ fontFamily: 'var(--font-mono), monospace', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--muted, #7d8590)' }}>=</span>
 
             {/* main (★) goal stands alone; the standalone goals share ONE border */}
             {(() => {
@@ -1040,7 +1065,7 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
               const btn = (g: Goal, grouped: boolean) => {
                 const on = g.id === goal?.id
                 const main = g.id === 'overall'
-                const gA = g.accent ?? '#6EE7B7'
+                const gA = g.accent ?? '#8AB4FF'
                 return (
                   <button
                     key={g.id}
@@ -1113,21 +1138,21 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
             }}
           />
 
-          <div className="equationInputs" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0 }}>
+          <div className="equationInputs" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0, flexWrap: 'wrap' }}>
             <a href="/mentor" style={{ display: 'flex', alignItems: 'baseline', gap: 10, textDecoration: 'none', minWidth: 0 }}>
-              <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic', fontSize: 22, color: goal?.accent ?? 'var(--mint, #6EE7B7)', transition: 'color .8s ease' }}>x</span>
+              <span style={{ fontFamily: 'var(--font-geist), sans-serif', fontWeight: 600, fontSize: 18, color: goal?.accent ?? 'var(--ice, #8AB4FF)', transition: 'color .8s ease' }}>x</span>
               <span
                 aria-hidden
                 style={{
                   fontFamily: 'ui-monospace, Menlo, monospace',
                   fontSize: 11,
-                  letterSpacing: '.16em',
+                  letterSpacing: '.14em',
                   textTransform: 'uppercase',
                   overflowWrap: 'anywhere',
                   minWidth: 0,
                   pointerEvents: 'none',
-                  color: goal?.accent ?? 'var(--mint, #6EE7B7)',
-                  opacity: xPeek ? 0.8 : 0,
+                  color: goal?.accent ?? 'var(--ice, #8AB4FF)',
+                  opacity: xPeek ? 0.85 : 0,
                   transform: xPeek ? 'translateX(0)' : 'translateX(-6px)',
                   filter: xPeek ? 'blur(0)' : 'blur(3px)',
                   transition:
@@ -1137,36 +1162,65 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
                 = {xPercents}
               </span>
             </a>
-            <button
-              type="button"
-              onClick={() => setEditing((v) => !v)}
-              style={{
-                background: editing ? 'var(--mint)' : 'transparent',
-                color: editing ? 'var(--mint-ink, #042a1c)' : 'var(--muted)',
-                border: editing ? 'none' : '1px solid var(--border)',
-                borderRadius: 999,
-                padding: '0 16px',
-                minHeight: 'var(--touch)',
-                display: 'inline-flex',
-                flexShrink: 0,
-                alignItems: 'center',
-                fontWeight: 600,
-                fontSize: 12,
-                cursor: 'pointer',
-              }}
-            >
-              {editing ? 'Done' : 'Edit'}
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div className="viewSwitch" role="tablist" aria-label="Canvas layout mode">
+                {(['space', 'grid', 'focus'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === m}
+                    className={viewMode === m ? 'viewBtn active' : 'viewBtn'}
+                    onClick={() => {
+                      setViewMode(m)
+                      try { window.localStorage.setItem('vitality:viewMode', m) } catch {}
+                    }}
+                  >
+                    {m[0].toUpperCase() + m.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditing((v) => !v)}
+                style={{
+                  background: editing ? 'var(--ice)' : 'transparent',
+                  color: editing ? 'var(--ice-ink, #050b18)' : 'var(--muted)',
+                  border: editing ? 'none' : '1px solid var(--border)',
+                  borderRadius: 999,
+                  padding: '0 16px',
+                  minHeight: 'var(--touch)',
+                  display: 'inline-flex',
+                  flexShrink: 0,
+                  alignItems: 'center',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                {editing ? 'Done' : 'Edit'}
+              </button>
+            </div>
           </div>
           <div className="mobileWeights" aria-label="Input weights for active goal">
             {gridIds.map((id) => <span key={id}>{labelFor(id)} <strong>{weights[id] ?? 0}%</strong></span>)}
           </div>
 
-          <div className="xGrid">
-            {gridIds.map((id, index) => (
+          <div className={`xGrid mode_${viewMode}`}>
+            {(() => {
+              const q = searchQuery.trim().toLowerCase()
+              let shown = q
+                ? gridIds.filter((id) => id.toLowerCase().includes(q) || labelFor(id).toLowerCase().includes(q))
+                : gridIds
+              if (viewMode === 'focus' && !q) {
+                shown = [...shown].sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0)).slice(0, 3)
+              }
+              return shown
+            })().map((id, index) => (
               <div
                 key={id}
                 className="xCell"
+                style={{ ['--cell-idx' as string]: index }}
                 draggable={editing}
                 onDragStart={() => {
                   dragId.current = id
@@ -1207,6 +1261,19 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
             <button type="button" className="xAdd" onClick={() => setNewOpen(true)} aria-label="Talk to AI to build this">
               <span className="xAddKicker">Talk to AI</span>
               <span className="xAddHint">to build this</span>
+            </button>
+          </div>
+
+          <div className="floatingBrainBar">
+            <BrainOrb size={24} tone="ice" pulse={false} />
+            <span className="floatingBrainText">
+              {goal?.title ? `Active equation: ${goal.title}` : 'builderOS Brain · Local-first equation'}
+            </span>
+            <button type="button" className="floatingBrainBtn" onClick={() => setMentorAlive(true)}>
+              Open Brain
+            </button>
+            <button type="button" className="floatingBrainGhost" onClick={() => setNewOpen(true)}>
+              + Module
             </button>
           </div>
         </div>
@@ -1273,8 +1340,8 @@ export default function DashboardGrid({ userId, gymRequest = 0, onGymOpened }: D
             zIndex: 95,
             overflowY: 'auto',
             overscrollBehavior: 'contain', // reaching the ends must not scroll the board behind
-            background: 'rgba(3, 8, 6, .93)',
-            backdropFilter: 'blur(10px)',
+            background: 'rgba(5, 6, 8, 0.94)',
+            backdropFilter: 'blur(12px)',
           }}
         >
           <MentorPage

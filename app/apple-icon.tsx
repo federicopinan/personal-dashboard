@@ -10,20 +10,15 @@ export const contentType = 'image/png'
 
 // Vitality gem mark — the "D · Brilliant" flat-faceted gem (7 facets radiating
 // to the culet), solid fills on near-black. viewBox is tight around the gem.
-const GEM = `
-<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="282 328 460 460">
-  <path d="M392 372 L632 372 L724 470 L512 744 L300 470 Z" fill="#1f4d3d"/>
-  <path d="M392 372 L300 470 L392 470 Z" fill="#A7F3D0"/>
-  <path d="M392 372 L632 372 L632 470 L392 470 Z" fill="#C9F7E1"/>
-  <path d="M632 372 L724 470 L632 470 Z" fill="#46B488"/>
-  <path d="M300 470 L392 470 L512 744 Z" fill="#6EE7B7"/>
-  <path d="M392 470 L512 470 L512 744 Z" fill="#46B488"/>
-  <path d="M512 470 L632 470 L512 744 Z" fill="#1f4d3d"/>
-  <path d="M632 470 L724 470 L512 744 Z" fill="#1f4d3d"/>
+const MARK = `
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 32 32">
+  <path d="M6 8.5C6 7.67 6.67 7 7.5 7H24.5C25.33 7 26 7.67 26 8.5V11.2C26 12.03 25.33 12.7 24.5 12.7H11.8L6 16.5V8.5Z" fill="#F5F7FA"/>
+  <path d="M6 19.3C6 18.47 6.67 17.8 7.5 17.8H19.5C20.33 17.8 21 18.47 21 19.3V22C21 22.83 20.33 23.5 19.5 23.5H11.5L6 26.8V19.3Z" fill="#8AB4FF"/>
+  <circle cx="24.2" cy="20.6" r="2.6" fill="#8AB4FF"/>
 </svg>`
 
 export default function AppleIcon() {
-  const gemUri = `data:image/svg+xml;base64,${Buffer.from(GEM).toString('base64')}`
+  const markUri = `data:image/svg+xml;base64,${Buffer.from(MARK).toString('base64')}`
   return new ImageResponse(
     (
       <div
@@ -33,11 +28,11 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#04060a',
+          background: '#050608',
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={gemUri} width={150} height={150} alt="" />
+        <img src={markUri} width={136} height={136} alt="" />
       </div>
     ),
     { ...size },

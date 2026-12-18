@@ -37,9 +37,9 @@ export default function GlobalError({
           <button
             onClick={() => reset()}
             style={{
-              border: '1px solid rgba(120,255,210,.35)',
-              background: 'rgba(120,255,210,.08)',
-              color: '#7affd2',
+              border: '1px solid rgba(138,180,255,.35)',
+              background: 'rgba(138,180,255,.1)',
+              color: '#8AB4FF',
               padding: '10px 22px',
               borderRadius: '999px',
               fontSize: '14px',
@@ -49,7 +49,7 @@ export default function GlobalError({
             Try again
           </button>
           {/* Hard navigation (not a router Link): the root tree has crashed, so a
-              full page load to the dashboard is the reliable escape hatch. */}
+              full page load to the workspace is the reliable escape hatch. */}
           <a
             href="/app"
             style={{
@@ -60,7 +60,7 @@ export default function GlobalError({
               paddingBottom: '1px',
             }}
           >
-            Back to dashboard
+            Back to workspace
           </a>
         </div>
       </body>

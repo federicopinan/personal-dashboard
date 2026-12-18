@@ -1,27 +1,25 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import styles from './dashboard.module.css'
 import DashboardHeader from './DashboardHeader'
 import WelcomeBackdrop from '@/components/WelcomeBackdrop'
 import DashboardHeaderGem from './DashboardHeaderGem'
 import DashboardGrid from './DashboardGrid'
 import Onboarding from './Onboarding'
-import AnimatedContent from '@/components/AnimatedContent'
+import OsShell from '@/components/OsShell'
 import '@/components/veeTiles.css'
 import { dashboardChrome, backgroundAccent, DEFAULT_CHROME, type DashboardChrome } from '@/lib/tiles/dashboardChrome'
 import { activeGoal, goals, saveGoalSettings, activeGoalId, setActiveGoalId, type Goal } from '@/lib/tiles/weights'
 import { profile, saveProfile, type Profile } from '@/lib/tiles/profile'
 import { tileStore } from '@/lib/tiles/tileStore'
-import { localDateKey } from '@/lib/localDate'
 
 interface DashboardProps {
   userId: string
 }
 
 const MAKE_IT_YOURS_PROMPT =
-  "Make this dashboard MINE. Before you touch anything, talk it through with me — one question at a time: do I keep the gem avatar? The art on each tile? The mentor tile's design? The background (mountains + particles)? Then ask how I want it to FEEL — mood, colors, energy. Only after my answers: strip every piece of Vitality style I let go of, restyle the board to me, and keep every tile and all my data working."
+  "Make this builderOS workspace MINE. Before you touch anything, talk it through with me — one question at a time: do I keep the brain orb? The monitor bezels? The Brain hero deck? Then ask how I want it to FEEL — mood, colors, energy. Only after my answers: restyle the board to me, and keep every tile and all my data working."
 
 type TabType = 'profile' | 'goals' | 'how' | 'yours' | 'data'
 
@@ -311,7 +309,7 @@ function SettingsPanel({ userId, onClose }: { userId: string; onClose: () => voi
               Want your own design? This is a <strong style={{ color: 'var(--fg)' }}>conversation, not a switch</strong>.
               Paste this into Claude Code and I&apos;ll talk it through with you first — what do you keep (the avatar,
               the tile art, the background), and how do you want it to feel — before I strip a single
-              pixel of Vitality style.
+              pixel of builderOS style.
             </p>
             <pre style={{ background: 'var(--bg, #000)', border: '1px solid var(--border, #262626)', borderRadius: 10, padding: '12px 14px', whiteSpace: 'pre-wrap', color: 'var(--fg)', fontSize: 12, lineHeight: 1.55, margin: '14px 0 0', maxHeight: 200, overflow: 'auto' }}>
               {MAKE_IT_YOURS_PROMPT}
@@ -358,70 +356,6 @@ function SettingsPanel({ userId, onClose }: { userId: string; onClose: () => voi
   )
 }
 
-// The board's way in to /notes and /tasks. Each card says what is actually in
-// this browser right now — how many notes are saved, how many tasks are still
-// open on today's local date, how many bookmarks are saved. The three numbers
-// are read once on mount and are display-only: nothing here writes, and a
-// key that cannot be read leaves the line empty rather than claiming a zero.
-function RouteLinks() {
-  const [counts, setCounts] = useState<{ notes: number | null; open: number | null; bookmarks: number | null }>({
-    notes: null,
-    open: null,
-    bookmarks: null,
-  })
-
-  useEffect(() => {
-    let notes: number | null = null
-    let open: number | null = null
-    let bookmarks: number | null = null
-    try {
-      const saved = JSON.parse(localStorage.getItem('vitality:notes') || '[]')
-      if (Array.isArray(saved)) notes = saved.length
-    } catch { /* a payload we cannot read is not this button's error to report */ }
-    try {
-      const today = JSON.parse(localStorage.getItem(`vitality:tasks:${localDateKey(new Date())}`) || '[]')
-      if (Array.isArray(today)) open = today.filter((t: { done?: boolean }) => !t.done).length
-    } catch { /* same */ }
-    try {
-      const savedBms = JSON.parse(localStorage.getItem('vitality:bookmarks') || '[]')
-      if (Array.isArray(savedBms)) bookmarks = savedBms.length
-    } catch { /* same */ }
-    setCounts({ notes, open, bookmarks })
-  }, [])
-
-  return (
-    <>
-      <AnimatedContent className={styles.navRow} distance={12} initialOpacity={0.85} duration={0.5}>
-        <Link href="/notes" className={styles.navCard}>
-          <span className={styles.navKicker}>Notes</span>
-          <span className={styles.navCount}>{counts.notes === null ? '' : `${counts.notes} saved`}</span>
-          <span aria-hidden className={styles.navArrow}>→</span>
-        </Link>
-        <Link href="/bookmarks" className={styles.navCard}>
-          <span className={styles.navKicker}>Bookmarks</span>
-          <span className={styles.navCount}>{counts.bookmarks === null ? '' : `${counts.bookmarks} saved`}</span>
-          <span aria-hidden className={styles.navArrow}>→</span>
-        </Link>
-        <Link href="/tasks" className={styles.navCard}>
-          <span className={styles.navKicker}>Tasks</span>
-          <span className={styles.navCount}>{counts.open === null ? '' : `${counts.open} open today`}</span>
-          <span aria-hidden className={styles.navArrow}>→</span>
-        </Link>
-      </AnimatedContent>
-      {/* Deep work lives on its own app, so this leaves the dashboard entirely
-          rather than opening a route here. It is its own row, not a third card
-          in .navRow: that row is a fixed two-up and a third would break the
-          pairing the two routes are meant to have. target/rel are the correct
-          values for a deliberate cross-origin hand-off to a tool the user owns. */}
-      <a className={styles.deepWork} href="https://locked-in.ai.studio" target="_blank" rel="noopener noreferrer">
-        <span className={styles.navKicker}>Deep work</span>
-        <span className={styles.deepWorkName}>locked-in.ai.studio</span>
-        <span aria-hidden className={styles.navArrow}>↗</span>
-      </a>
-    </>
-  )
-}
-
 export default function Dashboard({ userId }: DashboardProps) {
   const [chrome, setChrome] = useState<DashboardChrome | undefined>(undefined)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -429,6 +363,7 @@ export default function Dashboard({ userId }: DashboardProps) {
   const [gymRequest, setGymRequest] = useState(0)
   const [gymOpened, setGymOpened] = useState(0)
   const [goalAccent, setGoalAccent] = useState<string | undefined>(undefined)
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     setChrome(dashboardChrome.get(userId))
@@ -441,38 +376,34 @@ export default function Dashboard({ userId }: DashboardProps) {
     return () => { window.removeEventListener('vitality:goal', onGoal); window.removeEventListener('vitality:profile', onProfile) }
   }, [userId])
 
-  const wallAccent = goalAccent ?? (chrome ? backgroundAccent(chrome.background) : '#6EE7B7')
+  const wallAccent = goalAccent ?? (chrome ? backgroundAccent(chrome.background) : '#8AB4FF')
 
   return (
     <main className={`${styles.page} ${styles.oneScreen} grain-overlay`} style={{ ['--wall-accent' as string]: wallAccent }}>
       <WelcomeBackdrop background={chrome?.background} />
-      <div aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 2, pointerEvents: 'none', background: `radial-gradient(55% 40% at 50% 0%, ${wallAccent}1f, transparent 70%)`, transition: 'background 1.2s ease' }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 2, pointerEvents: 'none', background: `radial-gradient(55% 40% at 50% 0%, ${wallAccent}18, transparent 70%)`, transition: 'background 1.2s ease' }} />
 
-      <div className={styles.shell}>
-        <div className={styles.headerRow}>
-          <DashboardHeaderGem className={styles.headerGem} />
-          <DashboardHeader firstName={firstName} greeting={chrome?.greeting} date={chrome?.date} userId={userId} />
-          <div
-            className={styles.profileAvatar}
-            onClick={() => setSettingsOpen(true)}
-            role="button" tabIndex={0} title="Settings" aria-label="Settings"
-            style={{ cursor: 'pointer' }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSettingsOpen(true) } }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
+      <OsShell
+        onOpenSettings={() => setSettingsOpen(true)}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      >
+        <div className={styles.shell}>
+          <div className={styles.headerRow}>
+            <DashboardHeaderGem className={styles.headerGem} />
+            <DashboardHeader firstName={firstName} greeting={chrome?.greeting} date={chrome?.date} userId={userId} />
           </div>
-        </div>
 
-        <Onboarding gymOpened={gymOpened} onGym={() => setGymRequest((n) => n + 1)} />
-        <DashboardGrid userId={userId} chrome={chrome ?? DEFAULT_CHROME} gymRequest={gymRequest} onGymOpened={() => setGymOpened((n) => n + 1)} />
-
-        <div style={{ maxWidth: 640, margin: '0 auto', padding: '0 16px 48px' }}>
-          <RouteLinks />
+          <Onboarding gymOpened={gymOpened} onGym={() => setGymRequest((n) => n + 1)} />
+          <DashboardGrid
+            userId={userId}
+            chrome={chrome ?? DEFAULT_CHROME}
+            gymRequest={gymRequest}
+            onGymOpened={() => setGymOpened((n) => n + 1)}
+            searchQuery={searchQuery}
+          />
         </div>
-      </div>
+      </OsShell>
 
       {settingsOpen && <SettingsPanel userId={userId} onClose={() => setSettingsOpen(false)} />}
     </main>

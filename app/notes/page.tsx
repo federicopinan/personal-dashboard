@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import NotesPage from './NotesPage'
 
 export const metadata: Metadata = {
-  title: 'Notes · Vitality',
+  title: 'Notes · builderOS',
   description: 'Everything you have written down, searchable, on this device.',
 }
 
